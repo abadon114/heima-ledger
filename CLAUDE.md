@@ -2,7 +2,7 @@
 
 > **项目路径**：`D:\Learn\VScode\Vibe\01-黑马记账`
 > **最后更新**：2026-11-28
-> **当前阶段**：M7 进行中：Windows 安装包已生成；Mac 自动打包配置已完成，等待创建公开 GitHub 仓库并触发云端构建。
+> **当前阶段**：M7 构建完成，等待你验收：Windows 安装包已生成；Mac 云端构建成功并产出 universal DMG。
 > **本文件的作用**：项目的最高事实来源，包含协作规则、产品需求、技术方案、界面规范、开发计划和决策记录。每次开始工作前，先阅读本文件。
 
 **给用户的阅读指南**：你重点看第 0 章（我们怎么合作）、第 2 章（产品要做什么）、第 4 章（长什么样）、第 5 章（开发计划）。技术细节看不懂可以跳过；不懂的词查第 9 章「名词小词典」。
@@ -114,7 +114,7 @@
 | 运行平台 | Windows 10/11（64 位）；macOS 12 及以上（Intel / Apple 芯片） |
 | 当前版本 | 开发中，尚未发布（目标 v1.0.0） |
 | 技术栈 | Electron + React + TypeScript + SQLite（用户已选定） |
-| 当前阶段 | M7 进行中：Windows 安装包已生成；Mac 自动打包配置已完成 |
+| 当前阶段 | M7 构建完成，等待你验收：Windows 安装包已生成；Mac universal DMG 已生成 |
 | 数据方式 | 纯本地存储 + 自动备份 + CSV 导出；无账号、无云同步、无网络请求 |
 
 ### 设计原则（做取舍时按这个顺序）
@@ -815,7 +815,7 @@ CREATE TABLE IF NOT EXISTS settings (
 | M4 流水 | ✅ 已完成并经用户确认 | 2026-11-28 | 月度流水列表、按天分组与日小计、分类/支付方式/备注筛选、行内编辑、删除确认、首页最近记录点击编辑；类型检查通过，自动测试 34/34 通过；流水页已用真实数据验证显示正确 |
 | M5 统计 | ✅ 已完成并经用户确认 | 2026-11-28 | 统计页：月度总览 KPI、分类排行与二级下钻、每日趋势柱状图、近 6 个月柱状图；类型检查通过，自动测试 38/38 通过 |
 | M6 分类与数据 | ✅ 已完成并经用户确认 | 2026-11-28 | 自定义分类增删改、内置分类保护、使用中分类禁止删除；自动/手动备份、备份位置、CSV 导出、从 .db 恢复（恢复前自动备份）、打开数据/备份文件夹；类型检查通过，自动测试 51/51 通过；App 已以 M6 主进程重启，自动备份已生成，恢复测试成功且恢复前安全备份存在；当前账本与自动备份一致 |
-| M7 打包 | 🚧 进行中 | 2026-11-28 | 用户选择：NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用、账本图标。Windows 安装包已生成：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，含应用图标）；Mac 工作流 `.github/workflows/build-mac.yml` 已创建，等待公开 GitHub 仓库上传后云端构建 universal `.dmg`；类型检查通过，自动测试 51/51 通过 |
+| M7 打包 | 🚧 已完成构建，等待你验收 | 2026-11-28 | 用户选择：NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用、账本图标。Windows 安装包已生成：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，含应用图标）；Mac 云端构建成功（run 46111468168），产出 universal `黑马记账-0.1.0.dmg`，Actions artifact `heima-ledger-mac` 可下载；代码已推送到 `abadon114/heima-ledger`；类型检查通过，自动测试 51/51 通过；等待你安装验收 Windows 并确认 Mac 包 |
 | M8 发布前 | ⏳ 未开始 | — | — |
 
 ### 5.4 每阶段汇报格式
@@ -920,7 +920,7 @@ npm run package:mac
 
 | 事项 | 预定时间 | 说明 |
 |---|---|---|
-| GitHub 公开仓库地址与首次上传 | M7 当前 | 需要用户创建公开仓库并完成 GitHub 登录；上传的是项目代码，不含账本数据 |
+| GitHub 公开仓库地址与首次上传 | M7 已完成 | 已上传到 `abadon114/heima-ledger`（公开）；只含项目代码，不含账本数据 |
 | 是否引入付费代码签名 | M7 已决定 | v1 不购买；Windows 会有 SmartScreen 提示，macOS 需要手动放行 |
 | 收入/预算/云同步等新功能 | 1.0 之后 | 由用户决定是否继续迭代 |
 
@@ -969,4 +969,4 @@ npm run package:mac
 | 2026-11-28 | 用户确认 M6；App 已以 M6 主进程重启，当日自动备份生成；随后完成一次恢复测试，恢复前安全备份生成，当前账本与自动备份一致；类型检查通过，自动测试 51/51 通过；M7 待开始 |
 | 2026-11-28 | 开始 M7；用户选择 NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用 Mac 包、账本图形图标。生成 `build/icon.png`（黑底琥珀账本）；创建 `.github/workflows/build-mac.yml`（手动触发，Node 22，universal DMG，未签名/ad-hoc）；Windows 安装包构建成功：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，应用图标已验证）。Mac 包等待 GitHub 公开仓库上传后构建 |
 | 2026-11-28 | 修复测试运行问题：Windows 盘符大小写导致 Vitest 模块重复加载；新增 `scripts/run-vitest.mjs`，统一用大写盘符工作目录启动；`npm run test` 10 个测试文件、51/51 通过；类型检查通过 |
-| 2026-11-28 | 推送代码到公开仓库 `abadon114/heima-ledger`，推 tag `v0.1.0` 触发 Mac 云构建。首次构建已生成 universal `.dmg`，但在末尾因 tag 触发 electron-builder 自动发布、缺少 `GH_TOKEN` 而失败；修复为打包脚本加 `--publish never`、`mac.hardenedRuntime: false`，准备重跑 |
+| 2026-11-28 | 推送代码到公开仓库 `abadon114/heima-ledger`，推 tag `v0.1.0` 触发 Mac 云构建。首次构建已生成 universal `.dmg`，但在末尾因 tag 触发 electron-builder 自动发布、缺少 `GH_TOKEN` 而失败；修复为打包脚本加 `--publish never`、`mac.hardenedRuntime: false`，重跑成功（run 46111468168），产物 artifact `heima-ledger-mac`（约 221 MB）可下载。等待用户安装验收 |

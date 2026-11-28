@@ -1,0 +1,45 @@
+appId: com.heima.ledger
+productName: 黑马记账
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/**'
+  - '!tests/**'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{tsconfig.json,README.md,CLAUDE.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!package-lock.json'
+win:
+  icon: build/icon.png
+  executableName: heima-ledger
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 黑马记账
+  uninstallDisplayName: 黑马记账
+  deleteAppDataOnUninstall: false
+  installerLanguages:
+    - zh_CN
+  language: '2052'
+  displayLanguageSelector: false
+  artifactName: 黑马记账-Setup-${version}.${ext}
+mac:
+  icon: build/icon.png
+  category: public.app-category.finance
+  identity: '-'
+  target:
+    - target: dmg
+      arch:
+        - universal
+  artifactName: 黑马记账-${version}.${ext}
+dmg:
+  artifactName: 黑马记账-${version}.${ext}
+npmRebuild: true

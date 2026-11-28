@@ -1,0 +1,21 @@
+export const IPC = {
+  categoriesList: 'categories:list',
+  categoriesCreate: 'categories:create',
+  categoriesUpdate: 'categories:update',
+  categoriesDelete: 'categories:delete',
+  appGetInfo: 'app:get-info',
+  backupGetConfig: 'backup:get-config',
+  backupSetAutoEnabled: 'backup:set-auto-enabled',
+  backupChooseDirectory: 'backup:choose-directory',
+  backupCreate: 'backup:create',
+  backupOpenFolder: 'backup:open-folder',
+  backupRestore: 'backup:restore',
+  dataOpenFolder: 'data:open-folder',
+  dataExportCsv: 'data:export-csv',
+  transactionsCreate: 'transactions:create',
+  transactionsUpdate: 'transactions:update',
+  transactionsDelete: 'transactions:delete',
+  transactionsList: 'transactions:list',
+  transactionsRecent: 'transactions:recent',
+  statsMonthOverview: 'stats:month-overview'
+} as const

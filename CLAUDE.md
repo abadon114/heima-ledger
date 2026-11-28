@@ -557,7 +557,7 @@ CREATE TABLE IF NOT EXISTS settings (
 ### 3.6 打包与发布
 
 - **Windows**：用户已选择 NSIS 安装版。electron-builder 生成 x64 安装包，中文安装向导，默认按当前用户安装，不需要管理员密码；创建桌面和开始菜单快捷方式；可在 Windows 设置中卸载；`deleteAppDataOnUninstall: false` 保证卸载不主动删除账本数据。安装包与程序使用黑底琥珀账本图标（`build/icon.png`），产物为 `dist/黑马记账-Setup-0.1.0.exe`（约 121 MB）。
-- **macOS**：用户已选择 GitHub Actions 云打包（公开仓库），生成同时支持 Intel 和 Apple 芯片的 universal `.dmg`。工作流文件 `.github/workflows/build-mac.yml` 支持手动触发；使用 Node 22、`npm ci`、`npm run package:mac`，构建时设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 并使用 ad-hoc 签名（`identity: '-'`），不上传账本数据。需要把项目代码推送到 GitHub 公开仓库后，在仓库的 Actions 页面运行。
+- **macOS**：用户已选择 GitHub Actions 云打包（公开仓库），生成同时支持 Intel 和 Apple 芯片的 universal `.dmg`。工作流文件 `.github/workflows/build-mac.yml` 支持手动触发；使用 Node 22、`npm ci`、`npm run package:mac`，构建时设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 并使用 ad-hoc 签名（`identity: '-'`），关闭 hardened runtime（`hardenedRuntime: false`），不上传账本数据。打包脚本带 `--publish never`，避免 tag 触发 electron-builder 自动发布而要求 `GH_TOKEN`。需要把项目代码推送到 GitHub 公开仓库后，在仓库的 Actions 页面运行。
 - **签名**：v1 不购买付费代码签名。Windows SmartScreen 可能提示「已保护你的电脑」，选择「更多信息 → 仍要运行」；macOS 未签名/仅 ad-hoc，首次打开可能需要在「系统设置 → 隐私与安全性」中允许，或右键选择打开。
 - **自动更新**：v1 不做；更新方式为下载新安装包覆盖安装，数据保留。
 
@@ -914,6 +914,7 @@ npm run package:mac
 | 2026-11-27 | Tailwind CSS + 自定义组件 | 轻量、风格可控、不引入重型 UI 库 | 若组件复杂度上升，再评估组件库 |
 | 2026-11-28 | Windows 打包使用本地 Electron 发行版 | `electron-builder --config.electronDist=node_modules/electron/dist`，避免从 GitHub 下载 Electron 时的网络/证书失败；构建更快、可重复 | 打包前需先 `npm install`，确保 `node_modules/electron/dist` 存在 |
 | 2026-11-28 | 测试脚本使用 `scripts/run-vitest.mjs` 包装 | Windows 盘符大小写不一致会让 Vite 把同一个模块加载两次，导致测试文件里的 `describe` 和运行器不是同一实例；包装脚本统一用大写盘符作为工作目录启动 Vitest | `npm run test` / `npm run test:watch` 正常；直接运行 `npx vitest` 可能复现该问题 |
+| 2026-11-28 | Mac 打包显式关闭发布，并关闭 hardened runtime | GitHub Actions 由 tag 触发时，electron-builder 会尝试自动发布并要求 `GH_TOKEN`；加 `--publish never`。ad-hoc 签名开启 hardened runtime 可能造成启动失败，先关闭 | 只生成 `.dmg` 并上传为 Actions 构建产物，不创建 GitHub Release |
 
 ### 8.3 待定决策（到对应阶段必须问用户）
 
@@ -968,3 +969,4 @@ npm run package:mac
 | 2026-11-28 | 用户确认 M6；App 已以 M6 主进程重启，当日自动备份生成；随后完成一次恢复测试，恢复前安全备份生成，当前账本与自动备份一致；类型检查通过，自动测试 51/51 通过；M7 待开始 |
 | 2026-11-28 | 开始 M7；用户选择 NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用 Mac 包、账本图形图标。生成 `build/icon.png`（黑底琥珀账本）；创建 `.github/workflows/build-mac.yml`（手动触发，Node 22，universal DMG，未签名/ad-hoc）；Windows 安装包构建成功：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，应用图标已验证）。Mac 包等待 GitHub 公开仓库上传后构建 |
 | 2026-11-28 | 修复测试运行问题：Windows 盘符大小写导致 Vitest 模块重复加载；新增 `scripts/run-vitest.mjs`，统一用大写盘符工作目录启动；`npm run test` 10 个测试文件、51/51 通过；类型检查通过 |
+| 2026-11-28 | 推送代码到公开仓库 `abadon114/heima-ledger`，推 tag `v0.1.0` 触发 Mac 云构建。首次构建已生成 universal `.dmg`，但在末尾因 tag 触发 electron-builder 自动发布、缺少 `GH_TOKEN` 而失败；修复为打包脚本加 `--publish never`、`mac.hardenedRuntime: false`，准备重跑 |

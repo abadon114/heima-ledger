@@ -16,8 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-vitest.mjs",
     "test:watch": "node scripts/run-vitest.mjs --watch",
-    "package:win": "electron-vite build && electron-builder --win --config.electronDist=node_modules/electron/dist",
-    "package:mac": "electron-vite build && electron-builder --mac"
+    "package:win": "electron-vite build && electron-builder --win --publish never --config.electronDist=node_modules/electron/dist",
+    "package:mac": "electron-vite build && electron-builder --mac --publish never"
   },
   "dependencies": {
     "lucide-react": "^1.82.0",

@@ -145,6 +145,24 @@ describe('流水读写与月度统计', () => {
     ).toThrow('支付方式不正确')
   })
 
+  it('备注按去掉首尾空格后的长度校验，并保存整理后的内容', () => {
+    const note = `  ${'x'.repeat(100)}  `
+
+    const created = createTransaction(
+      db,
+      {
+        amountCents: 100,
+        categoryId: lunchId,
+        date: today,
+        note,
+        paymentMethod: null
+      },
+      today
+    )
+
+    expect(created.note).toBe('x'.repeat(100))
+  })
+
   it('历史月份的日均按整月天数计算', () => {
     create(3100, '2026-10-15')
 

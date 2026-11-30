@@ -1,8 +1,8 @@
 # 黑马记账 · 项目说明书（CLAUDE.md）
 
 > **项目路径**：`D:\Learn\VScode\Vibe\01-黑马记账`
-> **最后更新**：2026-11-28
-> **当前阶段**：M7 构建完成，等待你验收：Windows 安装包已生成；Mac 云端构建成功并产出 universal DMG。
+> **最后更新**：2026-11-30
+> **当前阶段**：M8 发布前完成，等待你验收：1.0.0 安装包已生成，README 已完成。
 > **本文件的作用**：项目的最高事实来源，包含协作规则、产品需求、技术方案、界面规范、开发计划和决策记录。每次开始工作前，先阅读本文件。
 
 **给用户的阅读指南**：你重点看第 0 章（我们怎么合作）、第 2 章（产品要做什么）、第 4 章（长什么样）、第 5 章（开发计划）。技术细节看不懂可以跳过；不懂的词查第 9 章「名词小词典」。
@@ -112,9 +112,9 @@
 | 一句话定位 | 纯本地、轻量、专注「日常支出」的个人记账桌面应用。 |
 | 项目路径 | `D:\Learn\VScode\Vibe\01-黑马记账` |
 | 运行平台 | Windows 10/11（64 位）；macOS 12 及以上（Intel / Apple 芯片） |
-| 当前版本 | 开发中，尚未发布（目标 v1.0.0） |
+| 当前版本 | 1.0.0（2026-11-30 定版） |
 | 技术栈 | Electron + React + TypeScript + SQLite（用户已选定） |
-| 当前阶段 | M7 构建完成，等待你验收：Windows 安装包已生成；Mac universal DMG 已生成 |
+| 当前阶段 | M8 发布前完成，等待你验收：1.0.0 安装包已生成，README 已完成 |
 | 数据方式 | 纯本地存储 + 自动备份 + CSV 导出；无账号、无云同步、无网络请求 |
 
 ### 设计原则（做取舍时按这个顺序）
@@ -556,8 +556,8 @@ CREATE TABLE IF NOT EXISTS settings (
 
 ### 3.6 打包与发布
 
-- **Windows**：用户已选择 NSIS 安装版。electron-builder 生成 x64 安装包，中文安装向导，默认按当前用户安装，不需要管理员密码；创建桌面和开始菜单快捷方式；可在 Windows 设置中卸载；`deleteAppDataOnUninstall: false` 保证卸载不主动删除账本数据。安装包与程序使用黑底琥珀账本图标（`build/icon.png`），产物为 `dist/黑马记账-Setup-0.1.0.exe`（约 121 MB）。
-- **macOS**：用户已选择 GitHub Actions 云打包（公开仓库），生成同时支持 Intel 和 Apple 芯片的 universal `.dmg`。工作流文件 `.github/workflows/build-mac.yml` 支持手动触发；使用 Node 22、`npm ci`、`npm run package:mac`，构建时设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 并使用 ad-hoc 签名（`identity: '-'`），关闭 hardened runtime（`hardenedRuntime: false`），不上传账本数据。打包脚本带 `--publish never`，避免 tag 触发 electron-builder 自动发布而要求 `GH_TOKEN`。需要把项目代码推送到 GitHub 公开仓库后，在仓库的 Actions 页面运行。
+- **Windows**：用户已选择 NSIS 安装版。electron-builder 生成 x64 安装包，中文安装向导，默认按当前用户安装，不需要管理员密码；创建桌面和开始菜单快捷方式；可在 Windows 设置中卸载；`deleteAppDataOnUninstall: false` 保证卸载不主动删除账本数据。安装包与程序使用黑底琥珀账本图标（`build/icon.png`），1.0.0 产物为 `dist/黑马记账-Setup-1.0.0.exe`（127,244,121 字节，约 121 MB；SHA-256 `4190c0366ea2206db62f6f2ca8af3ad69c8067584900fe376211606bbafeb91a`；未签名）。
+- **macOS**：用户已选择 GitHub Actions 云打包（公开仓库），生成同时支持 Intel 和 Apple 芯片的 universal `.dmg`。工作流文件 `.github/workflows/build-mac.yml` 支持手动触发；使用 Node 22、`npm ci`、`npm run package:mac`，构建时设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 并使用 ad-hoc 签名（`identity: '-'`），关闭 hardened runtime（`hardenedRuntime: false`），不上传账本数据。打包脚本带 `--publish never`，避免 tag 触发 electron-builder 自动发布而要求 `GH_TOKEN`。需要把项目代码推送到 GitHub 公开仓库后，在仓库的 Actions 页面运行。按用户 2026-11-30 的选择，1.0.0 安装包只放本地，不创建 GitHub Release、不上传安装包；Mac 1.0.0 如需生成，可在 Actions 手动触发后自行下载 Artifact。
 - **签名**：v1 不购买付费代码签名。Windows SmartScreen 可能提示「已保护你的电脑」，选择「更多信息 → 仍要运行」；macOS 未签名/仅 ad-hoc，首次打开可能需要在「系统设置 → 隐私与安全性」中允许，或右键选择打开。
 - **自动更新**：v1 不做；更新方式为下载新安装包覆盖安装，数据保留。
 
@@ -568,7 +568,8 @@ CREATE TABLE IF NOT EXISTS settings (
   - 月份起止日期、闰年、月末；
   - 日均计算（当前月 / 历史月）；
   - 分类占比、月度汇总、近 6 个月趋势；
-  - CSV 转义与 BOM；
+  - CSV 转义、BOM 与公式前缀防护；
+  - 备注去掉首尾空格后的长度校验；
   - 分类删除约束。
 - **数据库测试**：使用内存 SQLite 测试增删改查、外键约束、统计 SQL。
 - **手动验收**：每个里程碑按第 5 章的验收清单逐项点一遍。
@@ -577,7 +578,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 ### 3.8 版本与数据库迁移
 
-- App 版本号遵循 `主版本.次版本.修订号`；开发期为 `0.x`，1.0 发布时定为 `1.0.0`。
+- App 版本号遵循 `主版本.次版本.修订号`；开发期为 `0.x`，2026-11-30 定为 `1.0.0`。
 - 数据库用 `PRAGMA user_version` 记录结构版本；每次升级按顺序执行迁移脚本，放在事务中。
 - 迁移前自动备份；迁移失败则回滚并保留原数据库。
 - 未来新增「收入」等功能时，通过迁移增加字段/表，不破坏已有账本。
@@ -622,7 +623,7 @@ CREATE TABLE IF NOT EXISTS settings (
 │        └─ lib/              # 格式化、计算展示逻辑
 ├─ build/                     # 图标、安装包配置资源
 ├─ tests/                     # Vitest 测试
-└─ README.md                  # 面向用户的使用说明（M8 补）
+└─ README.md                  # 面向用户的使用说明（M8 已完成）
 ```
 
 > 实际目录可能按开发需要微调；重大调整会同步更新本文件。
@@ -815,8 +816,8 @@ CREATE TABLE IF NOT EXISTS settings (
 | M4 流水 | ✅ 已完成并经用户确认 | 2026-11-28 | 月度流水列表、按天分组与日小计、分类/支付方式/备注筛选、行内编辑、删除确认、首页最近记录点击编辑；类型检查通过，自动测试 34/34 通过；流水页已用真实数据验证显示正确 |
 | M5 统计 | ✅ 已完成并经用户确认 | 2026-11-28 | 统计页：月度总览 KPI、分类排行与二级下钻、每日趋势柱状图、近 6 个月柱状图；类型检查通过，自动测试 38/38 通过 |
 | M6 分类与数据 | ✅ 已完成并经用户确认 | 2026-11-28 | 自定义分类增删改、内置分类保护、使用中分类禁止删除；自动/手动备份、备份位置、CSV 导出、从 .db 恢复（恢复前自动备份）、打开数据/备份文件夹；类型检查通过，自动测试 51/51 通过；App 已以 M6 主进程重启，自动备份已生成，恢复测试成功且恢复前安全备份存在；当前账本与自动备份一致 |
-| M7 打包 | 🚧 已完成构建，等待你验收 | 2026-11-28 | 用户选择：NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用、账本图标。Windows 安装包已生成：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，含应用图标）；Mac 云端构建成功（run 46111468168），产出 universal `黑马记账-0.1.0.dmg`，Actions artifact `heima-ledger-mac` 可下载；代码已推送到 `abadon114/heima-ledger`；类型检查通过，自动测试 51/51 通过；等待你安装验收 Windows 并确认 Mac 包 |
-| M8 发布前 | ⏳ 未开始 | — | — |
+| M7 打包 | ✅ 已完成（用户指示开始 M8，视为验收通过） | 2026-11-28 | 用户选择：NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用、账本图标。Windows 安装包已生成：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，含应用图标）；Mac 云端构建成功（run 46111468168），产出 universal `黑马记账-0.1.0.dmg`，Actions artifact `heima-ledger-mac` 可下载；代码已推送到 `abadon114/heima-ledger`；类型检查通过，自动测试 51/51 通过 |
+| M8 发布前 | ✅ 已完成，等待你验收 | 2026-11-30 | 版本号定为 1.0.0；新增 `README.md`（功能、安装、使用、数据/备份/恢复、常见问题、源码运行与打包）；修复三处问题：备份恢复后的页面刷新被 `will-navigate` 拦截、CSV 中以 `= + - @` 开头的字段被 Excel 当公式、备注长度未按去空格后的内容校验；类型检查通过，自动测试 10 个文件 53/53 通过；Windows 1.0.0 安装包已生成：`dist/黑马记账-Setup-1.0.0.exe`（127,244,121 字节，SHA-256 `4190c0366ea2206db62f6f2ca8af3ad69c8067584900fe376211606bbafeb91a`，未签名）；按你的选择，安装包只放本地，不创建 GitHub Release；Mac 1.0.0 未重新云端构建 |
 
 ### 5.4 每阶段汇报格式
 
@@ -904,6 +905,7 @@ npm run package:mac
 | 2026-11-28 | Mac 打包方式 | GitHub Actions / 用自己的 Mac / 暂缓 | **GitHub Actions（公开仓库）** | 不需要 Mac 电脑；项目代码会公开在 GitHub，账本数据不会上传；免费额度足够偶尔构建 |
 | 2026-11-28 | Mac 芯片支持 | Intel + Apple 通用 / 仅 Apple 芯片 / 仅 Intel | **Intel + Apple 通用** | 一个 universal `.dmg` 同时支持老款 Intel 和新款 Apple 芯片；安装包更大、云端构建稍慢 |
 | 2026-11-28 | 应用图标风格 | 黑底“黑”字 / 黑马剪影 / 账本图形 | **账本图形** | 黑底 + 琥珀色账本和横线，强调记账工具属性，和简约现代风格一致；图标源文件为 `build/icon.png` |
+| 2026-11-30 | 1.0.0 安装包发布方式 | GitHub Release / 只用 Actions 产物 / 只放本地 | **只放本地** | 不上传安装包到公开仓库，不创建 GitHub Release；Windows 安装包保留在 `dist/`；Mac 1.0.0 如需生成，可在 Actions 手动触发后自行下载 Artifact（14 天后过期） |
 
 ### 8.2 内部实现选择（不影响使用体验，Claude 负责，简要告知）
 
@@ -915,6 +917,9 @@ npm run package:mac
 | 2026-11-28 | Windows 打包使用本地 Electron 发行版 | `electron-builder --config.electronDist=node_modules/electron/dist`，避免从 GitHub 下载 Electron 时的网络/证书失败；构建更快、可重复 | 打包前需先 `npm install`，确保 `node_modules/electron/dist` 存在 |
 | 2026-11-28 | 测试脚本使用 `scripts/run-vitest.mjs` 包装 | Windows 盘符大小写不一致会让 Vite 把同一个模块加载两次，导致测试文件里的 `describe` 和运行器不是同一实例；包装脚本统一用大写盘符作为工作目录启动 Vitest | `npm run test` / `npm run test:watch` 正常；直接运行 `npx vitest` 可能复现该问题 |
 | 2026-11-28 | Mac 打包显式关闭发布，并关闭 hardened runtime | GitHub Actions 由 tag 触发时，electron-builder 会尝试自动发布并要求 `GH_TOKEN`；加 `--publish never`。ad-hoc 签名开启 hardened runtime 可能造成启动失败，先关闭 | 只生成 `.dmg` 并上传为 Actions 构建产物，不创建 GitHub Release |
+| 2026-11-30 | `will-navigate` 只拦截不同 URL | 原来无条件 `preventDefault()` 会把「从备份恢复」后的 `window.location.reload()` 也拦掉，页面不刷新；改为同地址刷新放行、其他地址继续禁止 | 安全边界不变：仍然不能跳到外部页面或打开新窗口 |
+| 2026-11-30 | CSV 公式前缀防护 | 以 `= + - @`、制表符或换行开头的备注/分类会被 Excel 当公式计算；导出时在字段前加一个英文单引号，Excel 按普通文字显示 | 导出文件内容会多一个不可见的文本标记；用户在 Excel 中看到的仍是原文 |
+| 2026-11-30 | 备注长度改为按 trim 后校验 | 入库时保存的是 `trim()` 后的备注，但校验用的是原始长度，首尾空格会导致误报；改为一致 | 100 个有效字符 + 首尾空格的备注可以正常保存 |
 
 ### 8.3 待定决策（到对应阶段必须问用户）
 
@@ -922,6 +927,7 @@ npm run package:mac
 |---|---|---|
 | GitHub 公开仓库地址与首次上传 | M7 已完成 | 已上传到 `abadon114/heima-ledger`（公开）；只含项目代码，不含账本数据 |
 | 是否引入付费代码签名 | M7 已决定 | v1 不购买；Windows 会有 SmartScreen 提示，macOS 需要手动放行 |
+| 1.0.0 安装包是否公开发布 | M8 已完成 | 用户选择只放本地，不创建 GitHub Release、不上传安装包 |
 | 收入/预算/云同步等新功能 | 1.0 之后 | 由用户决定是否继续迭代 |
 
 ---
@@ -970,3 +976,4 @@ npm run package:mac
 | 2026-11-28 | 开始 M7；用户选择 NSIS 安装版、GitHub Actions 公开仓库、Intel + Apple 通用 Mac 包、账本图形图标。生成 `build/icon.png`（黑底琥珀账本）；创建 `.github/workflows/build-mac.yml`（手动触发，Node 22，universal DMG，未签名/ad-hoc）；Windows 安装包构建成功：`dist/黑马记账-Setup-0.1.0.exe`（121.3 MB，未签名，中文安装向导，应用图标已验证）。Mac 包等待 GitHub 公开仓库上传后构建 |
 | 2026-11-28 | 修复测试运行问题：Windows 盘符大小写导致 Vitest 模块重复加载；新增 `scripts/run-vitest.mjs`，统一用大写盘符工作目录启动；`npm run test` 10 个测试文件、51/51 通过；类型检查通过 |
 | 2026-11-28 | 推送代码到公开仓库 `abadon114/heima-ledger`，推 tag `v0.1.0` 触发 Mac 云构建。首次构建已生成 universal `.dmg`，但在末尾因 tag 触发 electron-builder 自动发布、缺少 `GH_TOKEN` 而失败；修复为打包脚本加 `--publish never`、`mac.hardenedRuntime: false`，重跑成功（run 46111468168），产物 artifact `heima-ledger-mac`（约 221 MB）可下载。等待用户安装验收 |
+| 2026-11-30 | 用户指示开始 M8；M7 视为验收通过。完成发布前检查：版本号定为 1.0.0；新增 `README.md`；修复备份恢复后页面刷新被 `will-navigate` 拦截、CSV 公式前缀误判、备注长度未按 trim 后内容校验；新增 2 个测试，自动测试 10 个文件 53/53 通过；类型检查通过；生成 Windows 1.0.0 安装包 `dist/黑马记账-Setup-1.0.0.exe`（127,244,121 字节，未签名）。按用户选择，安装包只放本地，不创建 Release、不上传安装包 |

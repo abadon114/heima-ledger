@@ -36,10 +36,13 @@ function createWindow(): void {
     mainWindow = null
   })
 
-  // 应用只需打开本地页面：禁止弹新窗口和页面跳转。
+  // 应用只需打开本地页面：禁止弹新窗口和跳转到其他地址。
+  // 允许同地址刷新，否则“从备份恢复”后的页面重载会被拦截。
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  window.webContents.on('will-navigate', (event) => {
-    event.preventDefault()
+  window.webContents.on('will-navigate', (event, url) => {
+    if (url !== window.webContents.getURL()) {
+      event.preventDefault()
+    }
   })
 
   if (process.env['ELECTRON_RENDERER_URL']) {

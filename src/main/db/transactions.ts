@@ -100,7 +100,10 @@ function validateTransactionInput(
     throw new UserFacingError('不能选择未来日期')
   }
 
-  if (typeof input.note !== 'string' || input.note.length > MAX_NOTE_LENGTH) {
+  if (
+    typeof input.note !== 'string' ||
+    input.note.trim().length > MAX_NOTE_LENGTH
+  ) {
     throw new UserFacingError('备注不能超过 100 个字')
   }
 

@@ -45,11 +45,19 @@ export function queryExportRows(db: Db, input: ExportCsvInput): ExportRow[] {
     .all(...params) as unknown as ExportRow[]
 }
 
+/**
+ * Excel 会把以 = + - @ 或制表符/换行开头的单元格当作公式执行。
+ * 在字段前加一个英文单引号，让 Excel 按普通文字显示，避免备注被误算。
+ */
+const FORMULA_PREFIX = /^[=+\-@\t\r\n]/
+
 function escapeCsvField(value: string): string {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`
+  const safeValue = FORMULA_PREFIX.test(value) ? `'${value}` : value
+
+  if (/[",\r\n]/.test(safeValue)) {
+    return `"${safeValue.replace(/"/g, '""')}"`
   }
-  return value
+  return safeValue
 }
 
 export function buildCsv(rows: ExportRow[]): string {

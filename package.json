@@ -1,6 +1,6 @@
 {
   "name": "heima-ledger",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "黑马记账 — 纯本地的个人支出记账桌面应用",
   "author": "黑马记账",
   "main": "./out/main/index.js",

@@ -113,4 +113,21 @@ describe('CSV 导出', () => {
     expect(csv).toContain('"和同事,吃""午饭""\n第二行"')
     expect(csv.endsWith('\r\n')).toBe(true)
   })
+
+  it('给可能被 Excel 当作公式的字段加单引号', () => {
+    const rows: ExportRow[] = [
+      {
+        date: '2026-11-27',
+        parentName: '=餐饮',
+        categoryName: '@午餐',
+        amountCents: 100,
+        paymentMethod: '微信',
+        note: '-1+2'
+      }
+    ]
+
+    const csv = buildCsv(rows)
+
+    expect(csv).toContain("'=餐饮,'@午餐,1.00,微信,'-1+2")
+  })
 })
